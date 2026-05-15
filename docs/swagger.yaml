@@ -1,0 +1,266 @@
+definitions:
+  auth.InviteRequest:
+    properties:
+      email:
+        example: teammate@example.com
+        type: string
+      role:
+        example: member
+        type: string
+    type: object
+  auth.LoginRequest:
+    properties:
+      email:
+        example: pat@example.com
+        type: string
+      password:
+        example: correct horse battery staple
+        type: string
+    type: object
+  auth.PasswordResetConfirmRequest:
+    properties:
+      new_password:
+        example: new correct horse battery staple
+        type: string
+      token:
+        example: 2NtJ4r...
+        type: string
+    type: object
+  auth.PasswordResetRequest:
+    properties:
+      email:
+        example: pat@example.com
+        type: string
+    type: object
+  auth.RegisterRequest:
+    properties:
+      email:
+        example: pat@example.com
+        type: string
+      name:
+        example: Pat Smith
+        type: string
+      password:
+        example: correct horse battery staple
+        type: string
+      team_name:
+        example: Acme Corp
+        type: string
+      team_slug:
+        example: acme
+        type: string
+    type: object
+  auth.TokenResponse:
+    properties:
+      token:
+        example: 2NtJ4r...
+        type: string
+    type: object
+  billing.CheckoutRequest:
+    properties:
+      price_id:
+        example: price_123
+        type: string
+      team_id:
+        example: 1
+        type: integer
+    type: object
+  billing.CheckoutResponse:
+    properties:
+      url:
+        example: https://checkout.stripe.com/c/session
+        type: string
+    type: object
+  team.CreateRequest:
+    properties:
+      name:
+        example: Acme Corp
+        type: string
+      slug:
+        example: acme
+        type: string
+    type: object
+  team.Response:
+    properties:
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Acme Corp
+        type: string
+      plan:
+        example: free
+        type: string
+      slug:
+        example: acme
+        type: string
+      status:
+        example: active
+        type: string
+      stripe_customer_id:
+        example: cus_123
+        type: string
+    type: object
+  user.Response:
+    properties:
+      current_team_id:
+        example: 1
+        type: integer
+      email:
+        example: pat@example.com
+        type: string
+      id:
+        example: 1
+        type: integer
+      is_staff:
+        example: false
+        type: boolean
+      name:
+        example: Pat Smith
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Multi-tenant application API.
+  title: Goweb API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      description: Create a session for an existing user.
+      parameters:
+      - description: Login details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.LoginRequest'
+      responses:
+        "204":
+          description: No Content
+      summary: Login
+      tags:
+      - auth
+  /auth/password-reset:
+    post:
+      description: Create a short-lived password reset token stored in SQLite.
+      parameters:
+      - description: Password reset request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.PasswordResetRequest'
+      responses:
+        "204":
+          description: No Content
+      summary: Request password reset
+      tags:
+      - auth
+  /auth/password-reset/confirm:
+    post:
+      description: Update a password using a valid short-lived reset token.
+      parameters:
+      - description: New password
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.PasswordResetConfirmRequest'
+      responses:
+        "204":
+          description: No Content
+      summary: Confirm password reset
+      tags:
+      - auth
+  /auth/register:
+    post:
+      description: Register a user and create their first team.
+      parameters:
+      - description: Registration details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.RegisterRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/user.Response'
+      summary: Create account
+      tags:
+      - auth
+  /billing/checkout:
+    post:
+      description: Create a Stripe Checkout subscription session for a team.
+      parameters:
+      - description: Checkout details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/billing.CheckoutRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/billing.CheckoutResponse'
+      summary: Create checkout session
+      tags:
+      - billing
+  /teams:
+    post:
+      description: Initialize a new team and subscription.
+      parameters:
+      - description: Team Details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/team.CreateRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/team.Response'
+      summary: Create a Team
+      tags:
+      - teams
+  /teams/invites:
+    post:
+      description: Create a secure, time-limited team invitation token.
+      parameters:
+      - description: Invite details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.InviteRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/auth.TokenResponse'
+      summary: Create team invite
+      tags:
+      - teams
+  /teams/invites/accept:
+    post:
+      description: Accept a pending team invitation.
+      responses:
+        "204":
+          description: No Content
+      summary: Accept team invite
+      tags:
+      - teams
+  /webhooks/stripe:
+    post:
+      description: Sync subscription updates from Stripe.
+      responses:
+        "204":
+          description: No Content
+      summary: Stripe webhook
+      tags:
+      - billing
+swagger: "2.0"
