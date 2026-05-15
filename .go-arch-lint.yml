@@ -1,0 +1,70 @@
+version: 3
+workdir: .
+allow:
+  depOnAnyVendor: true
+excludeFiles:
+  - /doc\.go$
+  - /tools\.go$
+components:
+  cmd:
+    in: cmd/**
+  docs:
+    in: docs/**
+  admin:
+    in: internal/admin/**
+  architecture:
+    in: internal/architecture/**
+  domain:
+    in: internal/domain/**
+  mailer:
+    in: internal/mailer/**
+  platform:
+    in: internal/platform/**
+  storage:
+    in: internal/storage/**
+  assert:
+    in: internal/assert/**
+  migrations:
+    in: migrations/**
+  ui:
+    in: ui/**
+deps:
+  cmd:
+    mayDependOn:
+      - admin
+      - domain
+      - mailer
+      - platform
+      - storage
+      - migrations
+      - ui
+      - assert
+  domain:
+    mayDependOn:
+      - admin
+      - domain
+      - platform
+      - assert
+  admin:
+    mayDependOn:
+      - admin
+      - assert
+  mailer:
+    mayDependOn:
+      - mailer
+      - assert
+  platform:
+    mayDependOn:
+      - platform
+      - domain
+      - assert
+  storage:
+    mayDependOn:
+      - storage
+      - assert
+  docs:
+    mayDependOn:
+      - docs
+  architecture:
+    mayDependOn:
+      - architecture
